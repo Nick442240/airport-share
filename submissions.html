@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Submissions — Airport Info Share</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:linear-gradient(155deg,#112234 0%,#101e16 100%);min-height:100vh;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+
+/* ── Background planes ── */
+.bg{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.bg span{position:absolute;color:#6ba88a;line-height:1;user-select:none}
+.horizon{position:fixed;left:0;right:0;bottom:28%;height:1px;background:linear-gradient(to right,transparent 0%,rgba(34,197,94,.15) 25%,rgba(253,224,71,.22) 50%,rgba(34,197,94,.15) 75%,transparent 100%);z-index:0;pointer-events:none}
+.rl{position:fixed;bottom:26%;left:0;right:0;display:flex;justify-content:center;gap:clamp(18px,4vw,52px);z-index:0;pointer-events:none}
+.rl span{width:3px;height:3px;border-radius:50%;background:#fde68a;box-shadow:0 0 7px 2px rgba(253,230,138,.5)}
+
+/* ── Layout ── */
+header{position:relative;z-index:10;background:rgba(10,46,26,.93);backdrop-filter:blur(8px);padding:0 28px;height:58px;display:flex;align-items:center;justify-content:space-between}
+header h1{font-size:17px;font-weight:700}
+.hnav{display:flex;align-items:center;gap:16px}
+.nav-link{color:rgba(255,255,255,.8);text-decoration:none;font-size:14px;font-weight:500;transition:color .2s}
+.nav-link:hover{color:#fff}
+.sign-btn{background:transparent;border:2px solid #fff;color:#fff;padding:7px 20px;border-radius:7px;cursor:pointer;font-size:14px;font-weight:600;transition:background .2s}
+.sign-btn:hover{background:rgba(255,255,255,.15)}
+
+.outer{position:relative;z-index:1;max-width:900px;margin:48px auto;padding:0 24px 60px}
+.glass{background:rgba(7,18,12,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(34,197,94,.12);border-radius:18px;padding:36px 36px}
+
+/* ── Page header ── */
+.ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;flex-wrap:wrap;gap:12px}
+.ph-title{font-size:20px;font-weight:700}
+.ph-right{display:flex;align-items:center;gap:12px}
+.count{font-size:13px;color:#4a7a5a}
+.cl-btn{background:transparent;border:1px solid rgba(255,255,255,.15);color:#888;padding:7px 16px;border-radius:7px;cursor:pointer;font-size:13px;transition:all .2s}
+.cl-btn:hover{border-color:#ef4444;color:#f87171}
+
+/* ── Cards ── */
+.card{background:rgba(255,255,255,.04);border:1px solid rgba(34,197,94,.1);border-radius:12px;padding:22px 24px;margin-bottom:14px;transition:border-color .2s}
+.card:hover{border-color:rgba(34,197,94,.25)}
+.cmeta{display:flex;justify-content:space-between;margin-bottom:12px;font-size:12px;color:#5a7a60;flex-wrap:wrap;gap:4px}
+.cf{margin-bottom:7px;font-size:14px;line-height:1.6}
+.cf b{color:#7aaa80;margin-right:8px;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.cimg{max-width:240px;max-height:170px;border-radius:8px;margin-top:12px;display:block;border:1px solid rgba(255,255,255,.08)}
+.empty{text-align:center;color:#3a5a44;padding:60px 0;font-size:15px}
+.empty p{margin-top:8px;font-size:13px}
+
+/* ── Pagination ── */
+.pag{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:32px;flex-wrap:wrap}
+.pag-btn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#fff;padding:8px 20px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:500;transition:all .2s}
+.pag-btn:hover:not(:disabled){background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.4)}
+.pag-btn:disabled{opacity:.3;cursor:default}
+.pag-info{font-size:13px;color:#5a7a60;min-width:90px;text-align:center}
+</style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="bg" aria-hidden="true">
+  <span style="top:4%;left:6%;font-size:68px;opacity:.18;transform:rotate(22deg)">✈</span>
+  <span style="top:9%;left:72%;font-size:90px;opacity:.13;transform:rotate(-18deg)">✈</span>
+  <span style="top:18%;left:40%;font-size:42px;opacity:.20;transform:rotate(50deg)">✈</span>
+  <span style="top:28%;left:14%;font-size:74px;opacity:.15;transform:rotate(-35deg)">✈</span>
+  <span style="top:38%;left:83%;font-size:52px;opacity:.18;transform:rotate(12deg)">✈</span>
+  <span style="top:47%;left:58%;font-size:38px;opacity:.22;transform:rotate(68deg)">✈</span>
+  <span style="top:55%;left:26%;font-size:82px;opacity:.14;transform:rotate(-55deg)">✈</span>
+  <span style="top:62%;left:88%;font-size:48px;opacity:.19;transform:rotate(30deg)">✈</span>
+  <span style="top:70%;left:48%;font-size:60px;opacity:.16;transform:rotate(-22deg)">✈</span>
+  <span style="top:78%;left:8%;font-size:44px;opacity:.21;transform:rotate(42deg)">✈</span>
+  <span style="top:84%;left:67%;font-size:78px;opacity:.13;transform:rotate(-10deg)">✈</span>
+  <span style="top:91%;left:32%;font-size:36px;opacity:.24;transform:rotate(75deg)">✈</span>
+</div>
+<div class="horizon"></div>
+<div class="rl" aria-hidden="true">
+  <span></span><span></span><span></span><span></span><span></span>
+  <span></span><span></span><span></span><span></span><span></span>
+</div>
+
+<header>
+  <h1>Airport Info Share</h1>
+  <div class="hnav">
+    <a class="nav-link" href="index.html">← Submit form</a>
+    <button class="sign-btn" onclick="alert('Sign In — coming soon.')">Sign In</button>
+  </div>
+</header>
+
+<div class="outer">
+  <div class="glass">
+    <div class="ph">
+      <div class="ph-title">Submissions</div>
+      <div class="ph-right">
+        <span class="count" id="count"></span>
+        <button class="cl-btn" onclick="clearAll()">Clear all</button>
+      </div>
+    </div>
+
+    <div id="list"></div>
+
+    <div class="pag" id="pag" style="display:none">
+      <button class="pag-btn" id="btn-prev" onclick="goPage(page-1)">← Prev</button>
+      <span class="pag-info" id="pag-info"></span>
+      <button class="pag-btn" id="btn-next" onclick="goPage(page+1)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PER_PAGE = 8;
+let page = 1;
+
+function esc(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function render(){
+  const all = JSON.parse(localStorage.getItem('ais') || '[]');
+  const total = all.length;
+  const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+
+  if(page > pages) page = pages;
+
+  document.getElementById('count').textContent = total
+    ? `${total} record${total !== 1 ? 's' : ''}`
+    : '';
+
+  const list = document.getElementById('list');
+
+  if(!total){
+    list.innerHTML = '<div class="empty">✈ No submissions yet.<p>Go to the form and add the first one.</p></div>';
+    document.getElementById('pag').style.display = 'none';
+    return;
+  }
+
+  const start = (page - 1) * PER_PAGE;
+  const slice = all.slice(start, start + PER_PAGE);
+
+  list.innerHTML = slice.map(s => `
+    <div class="card">
+      <div class="cmeta">
+        <span>${esc(s.name)} &lt;${esc(s.email)}&gt;</span>
+        <span>${new Date(s.ts).toLocaleString()}</span>
+      </div>
+      <div class="cf"><b>Airport</b>${esc(s.airportFull || s.airport)}</div>
+      <div class="cf"><b>Info</b>${esc(s.info)}</div>
+      ${s.img ? `<img class="cimg" src="${s.img}" alt="photo">` : ''}
+    </div>
+  `).join('');
+
+  const pag = document.getElementById('pag');
+  if(pages > 1){
+    pag.style.display = 'flex';
+    document.getElementById('pag-info').textContent = `Page ${page} of ${pages}`;
+    document.getElementById('btn-prev').disabled = page <= 1;
+    document.getElementById('btn-next').disabled = page >= pages;
+  } else {
+    pag.style.display = 'none';
+  }
+}
+
+function goPage(p){
+  page = p;
+  render();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function clearAll(){
+  if(confirm('Delete all submissions? This cannot be undone.')){
+    localStorage.removeItem('ais');
+    page = 1;
+    render();
+  }
+}
+
+render();
+</script>
+</body>
+</html>
